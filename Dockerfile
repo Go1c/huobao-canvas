@@ -1,8 +1,18 @@
-# 使用本地已构建的 dist（先运行 pnpm build）
+FROM node:20-alpine AS build
+WORKDIR /app
+
+RUN npm install -g pnpm@10.30.3
+
+COPY package.json pnpm-lock.yaml ./
+RUN pnpm install --frozen-lockfile
+
+COPY . .
+RUN pnpm build
+
 FROM nginx:alpine
 
 COPY nginx.conf /etc/nginx/conf.d/default.conf
-COPY dist /usr/share/nginx/html/huobao-canvas
+COPY --from=build /app/dist /usr/share/nginx/html/huobao-canvas
 
 EXPOSE 80
 CMD ["nginx", "-g", "daemon off;"]
